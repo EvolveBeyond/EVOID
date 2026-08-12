@@ -7,6 +7,31 @@ All notable changes to EVOID will be documented on this page.
 
 This project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.10] - 2026-08-12
+
+### Fixed
+- **PyPI publish** — bump version to 0.6.10 (0.6.9 already exists on PyPI with different hash)
+- CI: msgpack dependency resolved, all serializer tests pass
+
+## [0.6.9] - 2026-08-12
+
+### Security
+- **Pipeline security hardening** — `add_intent()` now delegates to `resolve_pipeline()` ensuring ALL intents pass through security processors (CRITICAL level no longer bypasses `validate`/`authorize`)
+- Security processors (`validate`, `authorize`) are fail-open: they only block when explicitly defined in the processor registry, maintaining backward compatibility
+
+### Removed
+- **Dead handler system** — deleted `evoid/engines/handler.py` and `evoid/core/startup.py` (never called by `execute()`, unused dead code)
+- Removed `set_handler()` / `get_handler()` references from `evoid/engines/schema/native.py`
+
+### Changed
+- **Single source of truth for pipelines** — `add_intent()` no longer directly accesses `_DEFAULT_PROCESSORS`; it composes via `resolve_pipeline()` (one code path for all intent registration)
+- `msgpack` promoted from optional dev dependency to required dependency (used by serializer engine)
+- Plugin compatibility: all 15 plugins updated to `evoid>=0.6.9`, plugin versions bumped to 0.2.0
+
+### Added
+- **18 regression tests** in `tests/test_intent_pipeline_security.py` covering real runtime path (`execute()` → `get_pipeline_config()` → `execute_pipeline()` → processor registry)
+- Tests verify: level-based pipeline composition, security not bypassed, handler executes exactly once, no duplicate processors, priority/timeout preserved
+
 ## [0.4.1] - 2026-07-18
 
 ### Changed
